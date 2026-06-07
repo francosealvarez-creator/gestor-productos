@@ -1,0 +1,3296 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flowix Inventory | Gestión de Productos</title>
+
+  <!-- Modern Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+
+  <style>
+    /* ── Base Styling & Design Tokens ── */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      /* Light Theme Colors (Indigo & Emerald Palette) */
+      --bg-primary: #f6f8fc;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #f1f4fa;
+
+      --brand: #4f46e5;
+      --brand-light: #e0e7ff;
+      --brand-hover: #4338ca;
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-tertiary: #94a3b8;
+
+      --border-color: #e2e8f0;
+      --border-focus: #818cf8;
+
+      --success: #10b981;
+      --success-bg: #d1fae5;
+      --success-text: #065f46;
+
+      --warning: #f59e0b;
+      --warning-bg: #fef3c7;
+      --warning-text: #92400e;
+
+      --danger: #ef4444;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+
+      --info: #0ea5e9;
+      --info-bg: #e0f2fe;
+      --info-text: #075985;
+
+      /* Glassmorphism & Shadow Effects */
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.06), 0 4px 6px -4px rgba(15, 23, 42, 0.04);
+      --shadow-xl: 0 20px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.05);
+      --glass-bg: rgba(255, 255, 255, 0.7);
+      --glass-blur: blur(12px);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+
+      --transition-smooth: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Dark Theme Redefinitions */
+    body.dark-mode {
+      --bg-primary: #0b0f19;
+      --bg-secondary: #111827;
+      --bg-tertiary: #1f2937;
+
+      --brand: #6366f1;
+      --brand-light: #1e1b4b;
+      --brand-hover: #4f46e5;
+
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-tertiary: #64748b;
+
+      --border-color: #1f2937;
+      --border-focus: #4f46e5;
+
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.15);
+      --success-text: #34d399;
+
+      --warning: #fbbf24;
+      --warning-bg: rgba(251, 191, 36, 0.15);
+      --warning-text: #fcd34d;
+
+      --danger: #f87171;
+      --danger-bg: rgba(239, 68, 68, 0.15);
+      --danger-text: #fca5a5;
+
+      --info: #38bdf8;
+      --info-bg: rgba(56, 189, 248, 0.15);
+      --info-text: #7dd3fc;
+
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -4px rgba(0, 0, 0, 0.3);
+      --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
+      --glass-bg: rgba(17, 24, 39, 0.7);
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* ── App Layout ── */
+    .app-container {
+      display: flex;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-secondary);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 50;
+      transition: var(--transition-smooth);
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.5rem 0.5rem 1.5rem 0.5rem;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 1.5rem;
+    }
+
+    .sidebar-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--brand), #8b5cf6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 800;
+      font-size: 1.25rem;
+      box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
+    }
+
+    .sidebar-brand-name {
+      font-size: 1.15rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--text-primary), var(--text-secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.025em;
+    }
+
+    .sidebar-brand-sub {
+      font-size: 0.75rem;
+      color: var(--text-tertiary);
+      font-weight: 500;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.375rem;
+      list-style: none;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 0.875rem;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      font-size: 0.925rem;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+      transition: var(--transition-smooth);
+    }
+
+    .nav-link:hover {
+      background-color: var(--bg-tertiary);
+      color: var(--text-primary);
+      transform: translateX(3px);
+    }
+
+    .nav-link.active {
+      background-color: var(--brand-light);
+      color: var(--brand);
+      font-weight: 600;
+    }
+
+    .nav-link svg {
+      width: 20px;
+      height: 20px;
+      transition: var(--transition-smooth);
+    }
+
+    .nav-link.active svg {
+      stroke: var(--brand);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .user-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background-color: var(--brand);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .user-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .user-name {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .user-role {
+      font-size: 0.7rem;
+      color: var(--text-tertiary);
+    }
+
+    /* Main Content Area */
+    .main-content {
+      margin-left: 260px;
+      flex: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 2rem 2.5rem;
+      transition: var(--transition-smooth);
+      position: relative;
+    }
+
+    /* Header Styling */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .header-title h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .header-title p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-top: 0.25rem;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    /* Theme Switcher Button */
+    .theme-toggle {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+    }
+
+    .theme-toggle:hover {
+      background-color: var(--bg-tertiary);
+      color: var(--text-primary);
+      transform: translateY(-2px);
+    }
+
+    .theme-toggle svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .theme-toggle .sun-icon {
+      display: none;
+    }
+
+    body.dark-mode .theme-toggle .moon-icon {
+      display: none;
+    }
+
+    body.dark-mode .theme-toggle .sun-icon {
+      display: block;
+    }
+
+    /* ── Dashboard (KPI Grid & Charts) ── */
+    .dashboard-view {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .kpi-card {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+      transition: var(--transition-smooth);
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--brand-hover);
+    }
+
+    .kpi-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.75rem;
+    }
+
+    .kpi-icon-wrap {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .kpi-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .kpi-trend {
+      font-size: 0.75rem;
+      margin-top: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-weight: 500;
+    }
+
+    /* Custom KPI decoration */
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background-color: var(--brand);
+      opacity: 0;
+      transition: var(--transition-smooth);
+    }
+
+    .kpi-card:hover::before {
+      opacity: 1;
+    }
+
+    /* Colors and details for KPIs */
+    .kpi-total .kpi-icon-wrap {
+      background-color: var(--brand-light);
+      color: var(--brand);
+    }
+
+    .kpi-low .kpi-icon-wrap {
+      background-color: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .kpi-low::before {
+      background-color: var(--danger);
+    }
+
+    .kpi-value.danger {
+      color: var(--danger);
+    }
+
+    .kpi-value-calc .kpi-icon-wrap {
+      background-color: var(--success-bg);
+      color: var(--success);
+    }
+
+    .kpi-value-calc::before {
+      background-color: var(--success);
+    }
+
+    .kpi-margin .kpi-icon-wrap {
+      background-color: var(--info-bg);
+      color: var(--info);
+    }
+
+    .kpi-margin::before {
+      background-color: var(--info);
+    }
+
+    /* Analytical Charts Section */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 1024px) {
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chart-card {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chart-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+
+    .chart-title h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .chart-title p {
+      font-size: 0.8rem;
+      color: var(--text-tertiary);
+      margin-top: 0.1rem;
+    }
+
+    .bar-chart-container {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    .bar-chart-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .bar-label {
+      width: 100px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+
+    .bar-track {
+      flex: 1;
+      height: 12px;
+      background-color: var(--bg-tertiary);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--brand), #8b5cf6);
+      border-radius: 999px;
+      width: 0;
+      transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .bar-value {
+      width: 50px;
+      text-align: right;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* Pie/Circle Chart emulation via CSS */
+    .radial-chart-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      height: 180px;
+    }
+
+    .donut-svg {
+      transform: rotate(-90deg);
+    }
+
+    .donut-circle-bg {
+      fill: none;
+      stroke: var(--bg-tertiary);
+      stroke-width: 4.5;
+    }
+
+    .donut-circle-fill {
+      fill: none;
+      stroke: var(--brand);
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      transition: stroke-dasharray 1s ease;
+    }
+
+    .radial-chart-text {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .radial-number {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .radial-label {
+      font-size: 0.75rem;
+      color: var(--text-tertiary);
+      font-weight: 500;
+    }
+
+    .legend-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+    }
+
+    .legend-color-label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-color {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .legend-value {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* ── Catalog View (Toolbar & Table) ── */
+    .catalog-view {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* Toolbar styling */
+    .table-toolbar {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .toolbar-main-row {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .search-input-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 250px;
+    }
+
+    .search-input-wrap svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-tertiary);
+      width: 18px;
+      height: 18px;
+      pointer-events: none;
+    }
+
+    .search-input-wrap input {
+      padding-left: 2.75rem !important;
+    }
+
+    /* Global Input design */
+    input[type=text],
+    input[type=number],
+    select,
+    textarea {
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 0 1rem;
+      height: 44px;
+      outline: none;
+      transition: var(--transition-smooth);
+      width: 100%;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
+    }
+
+    select {
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19.5 8.25l-7.5 7.5-7.5-7.5'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 1rem center;
+      background-size: 1.1rem;
+      padding-right: 2.5rem !important;
+    }
+
+    .filter-select {
+      width: auto;
+      min-width: 170px;
+    }
+
+    /* Buttons system */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0 1.25rem;
+      height: 44px;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: var(--transition-smooth);
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background-color: var(--brand);
+      color: white;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--brand-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-tertiary);
+      color: var(--text-primary);
+      border-color: var(--border-color);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--border-color);
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      background-color: transparent;
+      border-color: var(--border-color);
+      color: var(--text-secondary);
+    }
+
+    .btn-outline:hover {
+      background-color: var(--bg-tertiary);
+      color: var(--text-primary);
+      border-color: var(--text-secondary);
+      transform: translateY(-2px);
+    }
+
+    .btn-danger-outline {
+      background-color: transparent;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: var(--danger);
+    }
+
+    .btn-danger-outline:hover {
+      background-color: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: var(--danger);
+      transform: translateY(-2px);
+    }
+
+    .btn-sm {
+      height: 32px;
+      padding: 0 0.75rem;
+      font-size: 0.8rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-icon-only {
+      width: 44px;
+      padding: 0;
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    /* Batch actions toolbar */
+    .batch-actions-panel {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      background-color: var(--brand-light);
+      border: 1px solid rgba(79, 70, 229, 0.2);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 1rem;
+      animation: slideInDown 0.2s ease;
+    }
+
+    .batch-actions-panel.active {
+      display: flex;
+    }
+
+    .batch-info {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--brand);
+    }
+
+    .batch-btn-group {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    /* ── Table Styling ── */
+    .table-container {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      transition: var(--transition-smooth);
+    }
+
+    .table-scroller {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      background-color: var(--bg-tertiary);
+      padding: 1rem 1.25rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--border-color);
+      user-select: none;
+    }
+
+    th.sortable {
+      cursor: pointer;
+    }
+
+    th.sortable:hover {
+      background-color: var(--border-color);
+      color: var(--text-primary);
+    }
+
+    .sort-indicator {
+      display: inline-flex;
+      margin-left: 0.25rem;
+      vertical-align: middle;
+      opacity: 0.5;
+    }
+
+    td {
+      padding: 1rem 1.25rem;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: middle;
+      transition: background-color 0.1s ease;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover td {
+      background-color: rgba(79, 70, 229, 0.02);
+    }
+
+    /* Columns settings */
+    .col-check {
+      width: 48px;
+      text-align: center;
+    }
+
+    .col-sku {
+      width: 110px;
+      font-family: monospace;
+      color: var(--text-secondary);
+    }
+
+    .col-name {
+      font-weight: 600;
+    }
+
+    .col-category {
+      width: 140px;
+    }
+
+    .col-price {
+      width: 120px;
+      text-align: right;
+    }
+
+    .col-stock {
+      width: 150px;
+      text-align: center;
+    }
+
+    .col-margin {
+      width: 100px;
+      text-align: right;
+    }
+
+    .col-actions {
+      width: 110px;
+      text-align: right;
+    }
+
+    /* Checkbox layout */
+    .checkbox-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .checkbox-wrap input {
+      position: absolute;
+      opacity: 0;
+      cursor: pointer;
+      height: 0;
+      width: 0;
+    }
+
+    .checkmark {
+      height: 18px;
+      width: 18px;
+      background-color: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      display: block;
+      position: relative;
+      transition: var(--transition-smooth);
+    }
+
+    .checkbox-wrap:hover input~.checkmark {
+      border-color: var(--brand);
+      background-color: var(--brand-light);
+    }
+
+    .checkbox-wrap input:checked~.checkmark {
+      background-color: var(--brand);
+      border-color: var(--brand);
+    }
+
+    .checkmark::after {
+      content: "";
+      position: absolute;
+      display: none;
+      left: 5px;
+      top: 2px;
+      width: 4px;
+      height: 8px;
+      border: solid white;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    .checkbox-wrap input:checked~.checkmark::after {
+      display: block;
+    }
+
+    /* Category Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.625rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    /* Custom Category Colors (Curated HSL) */
+    .b-electronics {
+      background-color: rgba(79, 70, 229, 0.12);
+      color: #4f46e5;
+    }
+
+    .b-clothing {
+      background-color: rgba(236, 72, 153, 0.12);
+      color: #ec4899;
+    }
+
+    .b-home {
+      background-color: rgba(16, 185, 129, 0.12);
+      color: #10b981;
+    }
+
+    .b-office {
+      background-color: rgba(14, 165, 233, 0.12);
+      color: #0ea5e9;
+    }
+
+    .b-food {
+      background-color: rgba(245, 158, 11, 0.12);
+      color: #d97706;
+    }
+
+    .b-other {
+      background-color: rgba(100, 116, 139, 0.12);
+      color: #64748b;
+    }
+
+    /* Stock Level Badges */
+    .stock-indicator-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      font-weight: 600;
+    }
+
+    .stock-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .s-low {
+      color: var(--danger-text);
+    }
+
+    .s-low .stock-dot {
+      background-color: var(--danger);
+      animation: pulse 2s infinite;
+    }
+
+    .s-med {
+      color: var(--warning-text);
+    }
+
+    .s-med .stock-dot {
+      background-color: var(--warning);
+    }
+
+    .s-ok {
+      color: var(--success-text);
+    }
+
+    .s-ok .stock-dot {
+      background-color: var(--success);
+    }
+
+    /* Stock Inline Adjustments */
+    .stock-adjust-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .btn-adjust {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background-color: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 0.8rem;
+      transition: var(--transition-smooth);
+    }
+
+    .btn-adjust:hover {
+      background-color: var(--brand);
+      color: white;
+      border-color: var(--brand);
+    }
+
+    .adjust-value {
+      min-width: 32px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    /* Actions buttons inside rows */
+    .row-action-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      background-color: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+    }
+
+    .row-action-btn:hover {
+      background-color: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    .row-action-btn.del-btn:hover {
+      background-color: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    .table-footer {
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      border-top: 1px solid var(--border-color);
+      background-color: var(--bg-secondary);
+      font-weight: 500;
+    }
+
+    .empty-state {
+      padding: 4rem 2rem;
+      text-align: center;
+      color: var(--text-tertiary);
+    }
+
+    .empty-state svg {
+      width: 48px;
+      height: 48px;
+      margin-bottom: 1rem;
+      stroke: var(--text-tertiary);
+      opacity: 0.7;
+    }
+
+    .empty-state h4 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 0.25rem;
+    }
+
+    /* ── Activity History View ── */
+    .history-view {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .history-card {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .timeline {
+      position: relative;
+      padding-left: 24px;
+      margin-top: 1rem;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      top: 8px;
+      bottom: 8px;
+      left: 7px;
+      width: 2px;
+      background-color: var(--border-color);
+    }
+
+    .timeline-item {
+      position: relative;
+      padding-bottom: 1.5rem;
+    }
+
+    .timeline-item:last-child {
+      padding-bottom: 0;
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: -24px;
+      top: 4px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background-color: var(--bg-secondary);
+      border: 3px solid var(--brand);
+      z-index: 1;
+    }
+
+    .timeline-dot.create {
+      border-color: var(--success);
+    }
+
+    .timeline-dot.update {
+      border-color: var(--info);
+    }
+
+    .timeline-dot.delete {
+      border-color: var(--danger);
+    }
+
+    .timeline-dot.bulk {
+      border-color: var(--warning);
+    }
+
+    .timeline-content {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .timeline-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .timeline-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .timeline-time {
+      font-size: 0.75rem;
+      color: var(--text-tertiary);
+      white-space: nowrap;
+    }
+
+    .timeline-desc {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    /* ── Modal (Slide Up) ── */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal {
+      background-color: var(--bg-secondary);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-xl);
+      width: 550px;
+      max-width: 95vw;
+      overflow: hidden;
+      transform: translateY(20px) scale(0.95);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .modal-backdrop.show .modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .modal-close-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      transition: var(--transition-smooth);
+    }
+
+    .modal-close-btn:hover {
+      background-color: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    .modal-body {
+      padding: 1.5rem;
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 480px) {
+      .form-row-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.375rem;
+    }
+
+    .form-group label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    /* Calculator Highlight */
+    .calculator-box {
+      background-color: var(--bg-tertiary);
+      border: 1px dashed var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 0.25rem;
+    }
+
+    .calculator-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .calculator-results {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .calc-pill {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+    }
+
+    .calc-margin {
+      background-color: var(--brand-light);
+      color: var(--brand);
+    }
+
+    .calc-profit {
+      background-color: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    textarea {
+      height: 80px;
+      padding: 0.75rem 1rem !important;
+      resize: vertical;
+    }
+
+    .modal-footer {
+      padding: 1.25rem 1.5rem;
+      border-top: 1px solid var(--border-color);
+      background-color: var(--bg-tertiary);
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+    }
+
+    /* ── Bulk Adjust Modal ── */
+    .bulk-modal-body {
+      padding: 1.5rem;
+    }
+
+    /* ── Toast Notifications ── */
+    .toast-container {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      z-index: 1000;
+      pointer-events: none;
+    }
+
+    .toast {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-xl);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      min-width: 300px;
+      max-width: 450px;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      pointer-events: auto;
+      transform: translateY(20px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .toast-success {
+      border-left: 4px solid var(--success);
+    }
+
+    .toast-success .toast-icon {
+      background-color: var(--success-bg);
+      color: var(--success);
+    }
+
+    .toast-warning {
+      border-left: 4px solid var(--warning);
+    }
+
+    .toast-warning .toast-icon {
+      background-color: var(--warning-bg);
+      color: var(--warning);
+    }
+
+    .toast-error {
+      border-left: 4px solid var(--danger);
+    }
+
+    .toast-error .toast-icon {
+      background-color: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .toast-content {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      flex: 1;
+    }
+
+    .toast-close {
+      color: var(--text-tertiary);
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: center;
+    }
+
+    .toast-close:hover {
+      color: var(--text-primary);
+    }
+
+    /* Animations */
+    @keyframes pulse {
+      0% {
+        transform: scale(0.95);
+        opacity: 0.7;
+      }
+
+      50% {
+        transform: scale(1.15);
+        opacity: 1;
+      }
+
+      100% {
+        transform: scale(0.95);
+        opacity: 0.7;
+      }
+    }
+
+    @keyframes slideInDown {
+      from {
+        transform: translateY(-10px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    /* ── Anomaly Detector ── */
+    .anomaly-view { display: flex; flex-direction: column; gap: 1.25rem; }
+
+    .anomaly-summary {
+      border-radius: var(--radius-lg);
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      border: 1px solid var(--border-color);
+      background: var(--bg-secondary);
+      box-shadow: var(--shadow-sm);
+    }
+    .anomaly-summary.has-critical { border-color: var(--danger); background: var(--danger-bg); }
+    .anomaly-summary.has-warning  { border-color: var(--warning); background: var(--warning-bg); }
+    .anomaly-summary.all-ok       { border-color: var(--success); background: var(--success-bg); }
+
+    .anomaly-summary-text h3 { font-size: 1rem; font-weight: 700; }
+    .anomaly-summary-text p  { font-size: 0.82rem; margin-top: 0.2rem; opacity: 0.85; }
+
+    .anomaly-list { display: flex; flex-direction: column; gap: 0.75rem; }
+
+    .anomaly-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-left-width: 4px;
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition-smooth);
+    }
+    .anomaly-card:hover { transform: translateX(3px); }
+    .anomaly-card.critical { border-left-color: var(--danger); }
+    .anomaly-card.warning  { border-left-color: var(--warning); }
+
+    .anomaly-card-info { display: flex; align-items: flex-start; gap: 0.875rem; flex: 1; min-width: 0; }
+
+    .anomaly-icon {
+      width: 36px; height: 36px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .anomaly-card.critical .anomaly-icon { background: var(--danger-bg); color: var(--danger); }
+    .anomaly-card.warning  .anomaly-icon { background: var(--warning-bg); color: var(--warning); }
+
+    .anomaly-product { font-size: 0.75rem; color: var(--text-tertiary); font-weight: 500; margin-bottom: 0.15rem; }
+    .anomaly-title   { font-size: 0.9rem; font-weight: 700; color: var(--text-primary); }
+    .anomaly-desc    { font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.2rem; line-height: 1.4; }
+
+    .nav-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 18px; height: 18px; padding: 0 4px;
+      border-radius: 9999px; font-size: 0.65rem; font-weight: 800;
+      margin-left: auto;
+    }
+    .nav-badge.critical { background: var(--danger); color: white; }
+    .nav-badge.warning  { background: var(--warning); color: white; }
+
+    /* ── Sandbox / Gemelo Digital Mode ── */
+    .sandbox-banner {
+      display: none;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: white;
+      border-radius: var(--radius-md);
+      padding: 0.875rem 1.25rem;
+      margin-bottom: 1.5rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
+      animation: slideInDown 0.3s ease;
+    }
+
+    .sandbox-banner.active { display: flex; }
+
+    .sandbox-banner-info { display: flex; align-items: center; gap: 0.75rem; }
+    .sandbox-banner-title { font-weight: 700; font-size: 0.95rem; }
+    .sandbox-banner-sub { font-size: 0.8rem; opacity: 0.85; margin-top: 0.1rem; }
+
+    .sandbox-banner-actions { display: flex; gap: 0.5rem; flex-shrink: 0; }
+
+    .btn-apply-sandbox {
+      background: white; color: #d97706; border: none;
+      height: 36px; padding: 0 1rem; border-radius: var(--radius-sm);
+      font-weight: 700; font-size: 0.85rem; cursor: pointer;
+      transition: var(--transition-smooth);
+    }
+    .btn-apply-sandbox:hover { background: #fef3c7; }
+
+    .btn-discard-sandbox {
+      background: rgba(0,0,0,0.18); color: white;
+      border: 1px solid rgba(255,255,255,0.35);
+      height: 36px; padding: 0 1rem; border-radius: var(--radius-sm);
+      font-weight: 600; font-size: 0.85rem; cursor: pointer;
+      transition: var(--transition-smooth);
+    }
+    .btn-discard-sandbox:hover { background: rgba(0,0,0,0.32); }
+
+    .kpi-delta {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.1rem 0.4rem;
+      border-radius: 4px;
+      margin-left: 0.4rem;
+      vertical-align: middle;
+    }
+    .kpi-delta.pos { background: var(--success-bg); color: var(--success-text); }
+    .kpi-delta.neg { background: var(--danger-bg); color: var(--danger-text); }
+    .kpi-delta.neu { background: var(--bg-tertiary); color: var(--text-tertiary); }
+
+    .nav-link.sandbox-nav {
+      border: 1px dashed rgba(245,158,11,0.45);
+      color: #b45309;
+      margin-top: 0.5rem;
+    }
+    .nav-link.sandbox-nav:hover { background: rgba(245,158,11,0.08); color: #92400e; }
+    .nav-link.sandbox-nav.active {
+      background: rgba(245,158,11,0.15);
+      color: #d97706;
+      border-color: rgba(245,158,11,0.6);
+    }
+
+    body.sandbox-mode .sidebar { border-right-color: #f59e0b; }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .main-content {
+        margin-left: 0;
+        padding: 1.5rem 1rem;
+      }
+
+      .kpi-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .top-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+      }
+
+      .header-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app-container">
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="app-sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">F</div>
+        <div>
+          <div class="sidebar-brand-name">Flowix Inventory</div>
+          <div class="sidebar-brand-sub">Versión de Producción v1.0</div>
+        </div>
+      </div>
+
+      <nav style="flex: 1;">
+        <ul class="nav-list">
+          <li>
+            <button class="nav-link active" onclick="navigate('dashboard')" id="nav-dashboard">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+              </svg>
+              Dashboard
+            </button>
+          </li>
+          <li>
+            <button class="nav-link" onclick="navigate('catalog')" id="nav-catalog">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm-.375 5.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+              </svg>
+              Catálogo de Productos
+            </button>
+          </li>
+          <li>
+            <button class="nav-link" onclick="navigate('history')" id="nav-history">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              Historial de Cambios
+            </button>
+          </li>
+          <li>
+            <button class="nav-link" onclick="navigate('anomalies')" id="nav-anomalies" style="justify-content: flex-start;">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+              </svg>
+              Anomalías
+              <span class="nav-badge" id="anomaly-nav-badge" style="display:none;"></span>
+            </button>
+          </li>
+          <li>
+            <button class="nav-link sandbox-nav" onclick="enterSandboxMode()" id="nav-sandbox">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1 1 .03 2.798-1.442 2.798H4.24c-1.47 0-2.441-1.798-1.442-2.798L4.8 15.3" />
+              </svg>
+              Gemelo Digital
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-outline btn-sm" onclick="seedDefaultData()" style="font-size: 0.75rem;">
+          Cargar datos de Demo
+        </button>
+        <div class="user-profile">
+          <div class="user-avatar">FA</div>
+          <div class="user-info">
+            <div class="user-name">Franco Alvarez</div>
+            <div class="user-role">Administrador</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Layout -->
+    <main class="main-content">
+
+      <!-- Top Header -->
+      <header class="top-header">
+        <div class="header-title">
+          <h1 id="page-title-label">Dashboard</h1>
+          <p id="page-subtitle-label">Monitorea y analiza el estado actual de tu inventario.</p>
+        </div>
+
+        <div class="header-actions">
+          <!-- Theme Switcher -->
+          <button class="theme-toggle" onclick="toggleDarkMode()" title="Cambiar Tema">
+            <svg class="moon-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+            </svg>
+            <svg class="sun-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M12 3v2.25m0 13.5V21m8.966-8.966h-2.25m-13.5 0h-2.25m17.364-5.121l-1.591 1.591M6.561 17.439l-1.591 1.591m12.728 0l-1.591-1.591M6.561 6.561L4.97 4.97m12.03 7.03a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </button>
+
+          <button class="btn btn-primary" onclick="openProductModal()">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            Nuevo Producto
+          </button>
+        </div>
+      </header>
+
+      <!-- SANDBOX BANNER -->
+      <div class="sandbox-banner" id="sandbox-banner">
+        <div class="sandbox-banner-info">
+          <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1 1 .03 2.798-1.442 2.798H4.24c-1.47 0-2.441-1.798-1.442-2.798L4.8 15.3" />
+          </svg>
+          <div>
+            <div class="sandbox-banner-title">MODO GEMELO DIGITAL ACTIVO</div>
+            <div class="sandbox-banner-sub">Estás simulando cambios. El catálogo real no se modifica hasta que decidas aplicarlos.</div>
+          </div>
+        </div>
+        <div class="sandbox-banner-actions">
+          <button class="btn-apply-sandbox" onclick="exitSandboxMode(true)">Aplicar al Catálogo Real</button>
+          <button class="btn-discard-sandbox" onclick="exitSandboxMode(false)">Descartar Simulación</button>
+        </div>
+      </div>
+
+      <!-- SECTION 1: DASHBOARD VIEW -->
+      <div id="view-dashboard" class="dashboard-view">
+        <!-- KPI Grid -->
+        <div class="kpi-grid" id="kpi-container">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Charts Section -->
+        <div class="charts-grid">
+          <!-- Bar Chart Card -->
+          <div class="chart-card">
+            <div class="chart-header">
+              <div class="chart-title">
+                <h3>Stock por Categoría</h3>
+                <p>Volumen de unidades almacenadas por cada rubro principal.</p>
+              </div>
+            </div>
+            <div class="bar-chart-container" id="bar-chart-content">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <!-- Radial Donut Card -->
+          <div class="chart-card">
+            <div class="chart-header">
+              <div class="chart-title">
+                <h3>Alertas Críticas</h3>
+                <p>Proporción de artículos con stock insuficiente.</p>
+              </div>
+            </div>
+            <div class="radial-chart-box">
+              <svg class="donut-svg" width="160" height="160" viewBox="0 0 36 36">
+                <path class="donut-circle-bg"
+                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                <path class="donut-circle-fill" id="donut-fill-element" stroke-dasharray="0, 100"
+                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+              </svg>
+              <div class="radial-chart-text">
+                <span class="radial-number" id="radial-critical-pct">0%</span>
+                <span class="radial-label">Bajo Stock</span>
+              </div>
+            </div>
+            <div class="legend-list">
+              <div class="legend-item">
+                <span class="legend-color-label">
+                  <span class="legend-color" style="background-color: var(--danger);"></span>
+                  Crítico (Menos de Mínimo)
+                </span>
+                <span class="legend-value" id="legend-critical-count">0</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-color-label">
+                  <span class="legend-color" style="background-color: var(--warning);"></span>
+                  Alerta de Stock (5-15 uds)
+                </span>
+                <span class="legend-value" id="legend-warning-count">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 2: CATALOG VIEW -->
+      <div id="view-catalog" class="catalog-view" style="display: none;">
+        <!-- Search, Filters, Toolbar -->
+        <div class="table-toolbar">
+          <div class="toolbar-main-row">
+            <div class="search-input-wrap">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.637 10.637z" />
+              </svg>
+              <input type="text" id="catalog-search-input" placeholder="Buscar por Nombre, Marca o SKU..."
+                oninput="renderCatalog()">
+            </div>
+
+            <select id="catalog-filter-category" class="filter-select" onchange="renderCatalog()">
+              <option value="">Todas las categorías</option>
+              <option value="Electrónica">Electrónica</option>
+              <option value="Indumentaria">Indumentaria</option>
+              <option value="Hogar">Hogar</option>
+              <option value="Oficina">Oficina</option>
+              <option value="Alimentos">Alimentos</option>
+              <option value="Otro">Otro</option>
+            </select>
+
+            <select id="catalog-filter-stock" class="filter-select" onchange="renderCatalog()">
+              <option value="">Todo el Stock</option>
+              <option value="critico">Bajo Stock (≤ Mínimo)</option>
+              <option value="alerta">En Alerta (5 - 15)</option>
+              <option value="suficiente">Suficiente (> 15)</option>
+            </select>
+
+            <button class="btn btn-outline" onclick="exportToCSV()" title="Exportar Catálogo actual a CSV">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+              </svg>
+              Exportar CSV
+            </button>
+
+            <button class="btn btn-outline" onclick="triggerImportCSV()" title="Importar productos desde un archivo CSV">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M12 3v13.5m-4.5-4.5L12 16.5l4.5-4.5" />
+              </svg>
+              Importar CSV
+            </button>
+            <input type="file" id="csv-file-input" accept=".csv" style="display:none" onchange="handleCSVImport(event)">
+          </div>
+
+          <!-- Batch Actions Panel (reveals when products are checked) -->
+          <div class="batch-actions-panel" id="batch-panel">
+            <span class="batch-info" id="batch-selection-info">0 productos seleccionados</span>
+            <div class="batch-btn-group">
+              <button class="btn btn-secondary btn-sm" onclick="openBulkPriceModal()">
+                Incrementar Precio %
+              </button>
+              <button class="btn btn-danger-outline btn-sm" onclick="triggerBatchDelete()">
+                Eliminar Seleccionados
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inventory Table -->
+        <div class="table-container">
+          <div class="table-scroller">
+            <table>
+              <thead>
+                <tr>
+                  <th class="col-check">
+                    <label class="checkbox-wrap">
+                      <input type="checkbox" id="select-all-checkbox" onchange="toggleSelectAll(this)">
+                      <span class="checkmark"></span>
+                    </label>
+                  </th>
+                  <th class="col-sku sortable" onclick="handleSort('sku')">SKU <span class="sort-indicator"
+                      id="sort-sku"></span></th>
+                  <th class="col-name sortable" onclick="handleSort('nombre')">Producto <span class="sort-indicator"
+                      id="sort-nombre"></span></th>
+                  <th class="col-category sortable" onclick="handleSort('category')">Categoría <span
+                      class="sort-indicator" id="sort-category"></span></th>
+                  <th class="col-price sortable" onclick="handleSort('precio_venta')">Precio <span
+                      class="sort-indicator" id="sort-precio_venta"></span></th>
+                  <th class="col-stock sortable" onclick="handleSort('stock')">Stock <span class="sort-indicator"
+                      id="sort-stock"></span></th>
+                  <th class="col-margin">Margen (%)</th>
+                  <th class="col-actions">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="catalog-tbody">
+                <!-- Rendered by JS -->
+              </tbody>
+            </table>
+          </div>
+          <div class="table-footer">
+            <span id="table-total-indicator">Visualizando 0 productos</span>
+            <span id="table-valuation-indicator">Valor Total: $0.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 3: HISTORY LOG VIEW -->
+      <div id="view-history" class="history-view" style="display: none;">
+        <div class="history-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <div>
+              <h3 style="font-size: 1.1rem; font-weight: 600;">Auditoría de Acciones</h3>
+              <p style="font-size: 0.8rem; color: var(--text-tertiary);">Registro detallado de cambios realizados en
+                esta sesión.</p>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="clearHistoryLogs()">Limpiar Historial</button>
+          </div>
+          <div class="timeline" id="history-timeline">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 4: ANOMALY DETECTOR VIEW -->
+      <div id="view-anomalies" class="anomaly-view" style="display: none;">
+        <div id="anomaly-summary-card" class="anomaly-summary">
+          <!-- Rendered by JS -->
+        </div>
+        <div id="anomaly-list-container" class="anomaly-list">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- MODAL: CREATE / EDIT PRODUCT -->
+  <div class="modal-backdrop" id="product-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modal-product-title">Nuevo Producto</h2>
+        <button class="modal-close-btn" onclick="closeProductModal()">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="product-form" onsubmit="handleProductSubmit(event)" autocomplete="off">
+          <input type="hidden" id="form-product-id">
+          <div class="form-grid">
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="form-sku">SKU / Código Único *</label>
+                <input type="text" id="form-sku" required placeholder="Ej. ELEC-0092">
+              </div>
+              <div class="form-group">
+                <label for="form-brand">Marca</label>
+                <input type="text" id="form-brand" placeholder="Ej. Samsung, Nike...">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="form-nombre">Nombre del Producto *</label>
+              <input type="text" id="form-nombre" required placeholder="Ej. Monitor Ultrawide 34'">
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="form-category">Categoría *</label>
+                <select id="form-category" required>
+                  <option value="">Seleccione una...</option>
+                  <option value="Electrónica">Electrónica</option>
+                  <option value="Indumentaria">Indumentaria</option>
+                  <option value="Hogar">Hogar</option>
+                  <option value="Oficina">Oficina</option>
+                  <option value="Alimentos">Alimentos</option>
+                  <option value="Otro">Otro</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="form-stock">Stock Inicial *</label>
+                <input type="number" id="form-stock" required min="0" placeholder="0">
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="form-stock-min">Stock Mínimo Alerta *</label>
+                <input type="number" id="form-stock-min" required min="0" placeholder="5">
+              </div>
+              <div class="form-group">
+                <!-- Empty spacer to align form rows visually -->
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="form-costo">Costo (ARS) *</label>
+                <input type="number" id="form-costo" step="0.01" required min="0" oninput="calculateMarginOnForm()"
+                  placeholder="0.00">
+              </div>
+              <div class="form-group">
+                <label for="form-precio">Precio de Venta (ARS) *</label>
+                <input type="number" id="form-precio" step="0.01" required min="0" oninput="calculateMarginOnForm()"
+                  placeholder="0.00">
+              </div>
+            </div>
+
+            <!-- Profit Margin Preview (Calculator) -->
+            <div class="calculator-box">
+              <span class="calculator-title">Calculadora de Utilidad:</span>
+              <div class="calculator-results">
+                <span class="calc-pill calc-profit" id="form-calc-profit">Ganancia: $0.00</span>
+                <span class="calc-pill calc-margin" id="form-calc-margin">Margen: 0%</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="form-desc">Notas adicionales / Detalles</label>
+              <textarea id="form-desc"
+                placeholder="Especificaciones técnicas, variaciones de color o comentarios sobre proveedores..."></textarea>
+            </div>
+
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeProductModal()">Cancelar</button>
+        <button class="btn btn-primary" type="submit" form="product-form">Guardar Producto</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BULK INCREASE PRICE -->
+  <div class="modal-backdrop" id="bulk-modal">
+    <div class="modal" style="width: 400px;">
+      <div class="modal-header">
+        <h2>Ajustar Precios en Masa</h2>
+        <button class="modal-close-btn" onclick="closeBulkPriceModal()">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="bulk-modal-body">
+        <div class="form-group" style="margin-bottom: 1.25rem;">
+          <label for="bulk-percentage">Porcentaje de Incremento (%) *</label>
+          <input type="number" id="bulk-percentage" min="-99" max="500" placeholder="Ej. 10 para aumentar un 10%">
+          <p style="font-size: 0.75rem; color: var(--text-tertiary); margin-top: 0.35rem;">Usa valores negativos si
+            deseas rebajar precios.</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeBulkPriceModal()">Cancelar</button>
+        <button class="btn btn-primary" onclick="submitBulkPriceChange()">Aplicar Ajuste</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- JavaScript Logic -->
+  <script>
+    // ── CONSTANTS & GLOBAL STATE ──
+    const STORAGE_KEY = 'flux_inventory_products';
+    const HISTORY_KEY = 'flux_inventory_history';
+
+    let products = [];
+    let historyLogs = [];
+    let currentSort = { column: 'nombre', direction: 'asc' };
+    let selectedProductIds = new Set();
+    let undoSnapshot = null;
+    let undoTimer = null;
+    let isSandboxMode = false;
+    let realProducts = [];
+
+    // Color classes map for categories
+    const CATEGORY_CLASSES = {
+      'Electrónica': 'b-electronics',
+      'Indumentaria': 'b-clothing',
+      'Hogar': 'b-home',
+      'Oficina': 'b-office',
+      'Alimentos': 'b-food',
+      'Otro': 'b-other'
+    };
+
+    // Demo seed data
+    const DEFAULT_PRODUCTS = [
+      { id: 1, sku: 'ELEC-4029', nombre: 'Smart TV LED UHD 55"', category: 'Electrónica', brand: 'Samsung', costo: 280000, precio_venta: 410000, stock: 12, stock_min: 5, desc: 'Panel Crystal 4K, 3 puertos HDMI.' },
+      { id: 2, sku: 'IND-9012', nombre: 'Zapatillas de Running Runner-X', category: 'Indumentaria', brand: 'Nike', costo: 45000, precio_venta: 79900, stock: 3, stock_min: 5, desc: 'Color negro con detalles reflectantes. Talle 42.' },
+      { id: 3, sku: 'OFI-1122', nombre: 'Silla Ergonómica Pro Desk', category: 'Oficina', brand: 'Herman Miller', costo: 190000, precio_venta: 320000, stock: 24, stock_min: 8, desc: 'Soporte lumbar ajustable, apoyabrazos 4D.' },
+      { id: 4, sku: 'HOG-8812', nombre: 'Cafetera Expreso Automática', category: 'Hogar', brand: 'Oster', costo: 85000, precio_venta: 139000, stock: 6, stock_min: 4, desc: 'Bomba de 19 bares, espumador de leche automático.' },
+      { id: 5, sku: 'ALI-0382', nombre: 'Café Orgánico en Granos 1Kg', category: 'Alimentos', brand: 'Cabrales', costo: 7500, precio_venta: 12800, stock: 48, stock_min: 10, desc: 'Granos arábica seleccionados de altura.' },
+      { id: 6, sku: 'ELEC-2231', nombre: 'Auriculares Inalámbricos Pro', category: 'Electrónica', brand: 'Sony', costo: 64000, precio_venta: 99000, stock: 2, stock_min: 6, desc: 'Cancelación activa de ruido, batería de 30hs.' },
+      { id: 7, sku: 'OFI-3912', nombre: 'Escritorio Regulable en Altura', category: 'Oficina', brand: 'DeskUp', costo: 130000, precio_venta: 215000, stock: 8, stock_min: 3, desc: 'Motor silencioso dual, panel digital programable.' },
+      { id: 8, sku: 'IND-5011', nombre: 'Remera Deportiva DryFit', category: 'Indumentaria', brand: 'Adidas', costo: 12000, precio_venta: 22000, stock: 15, stock_min: 5, desc: 'Tejido respirable ultra ligero. Talle L.' }
+    ];
+
+    // ── INIT APP ──
+    document.addEventListener('DOMContentLoaded', () => {
+      // Load local storage
+      if (localStorage.getItem(STORAGE_KEY)) {
+        products = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      } else {
+        products = [...DEFAULT_PRODUCTS];
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+      }
+
+      if (localStorage.getItem(HISTORY_KEY)) {
+        historyLogs = JSON.parse(localStorage.getItem(HISTORY_KEY));
+      } else {
+        logAction('Inicialización', 'El catálogo de productos se ha inicializado con los registros iniciales.', 'create');
+      }
+
+      // Theme initialization
+      const savedTheme = localStorage.getItem('flux_theme');
+      if (savedTheme === 'dark') {
+        document.body.classList.add('dark-mode');
+      }
+
+      // Refresh display
+      refreshAll();
+    });
+
+    // ── REFRESH PIPELINE ──
+    function refreshAll() {
+      renderDashboard();
+      renderCatalog();
+      renderHistory();
+      renderAnomalies();
+      updateAnomalyBadge();
+      saveData();
+    }
+
+    function saveData() {
+      if (isSandboxMode) return;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(historyLogs));
+    }
+
+    // ── NAVIGATION ──
+    function navigate(viewName) {
+      const views = ['dashboard', 'catalog', 'history', 'anomalies'];
+      views.forEach(v => {
+        document.getElementById(`view-${v}`).style.display = v === viewName ? 'flex' : 'none';
+        document.getElementById(`nav-${v}`).classList.toggle('active', v === viewName);
+      });
+
+      const titleEl = document.getElementById('page-title-label');
+      const subEl = document.getElementById('page-subtitle-label');
+
+      if (viewName === 'dashboard') {
+        titleEl.textContent = 'Dashboard';
+        subEl.textContent = 'Monitorea y analiza el estado actual de tu inventario.';
+        renderDashboard();
+      } else if (viewName === 'catalog') {
+        titleEl.textContent = 'Catálogo de Productos';
+        subEl.textContent = 'Explora, busca y edita tus productos del catálogo en tiempo real.';
+        renderCatalog();
+      } else if (viewName === 'history') {
+        titleEl.textContent = 'Historial de Cambios';
+        subEl.textContent = 'Monitorea el registro detallado de todas las modificaciones y auditorías.';
+        renderHistory();
+      } else if (viewName === 'anomalies') {
+        titleEl.textContent = 'Detector de Anomalías';
+        subEl.textContent = 'Revisión automática de inconsistencias y problemas en el catálogo.';
+        renderAnomalies();
+      }
+    }
+
+    // ── THEME SWITCH ──
+    function toggleDarkMode() {
+      document.body.classList.toggle('dark-mode');
+      const isDark = document.body.classList.contains('dark-mode');
+      localStorage.setItem('flux_theme', isDark ? 'dark' : 'light');
+      showToast(isDark ? 'Modo Oscuro Activado 🌙' : 'Modo Claro Activado ☀️', 'success');
+    }
+
+    // ── DASHBOARD LOGIC (KPIS & CHARTS) ──
+    function calcKPIs(source) {
+      const totalCount = source.length;
+      const lowStockCount = source.filter(p => p.stock <= p.stock_min).length;
+      const totalValuation = source.reduce((acc, p) => acc + (p.precio_venta * p.stock), 0);
+      let avgMargin = 0;
+      if (totalCount > 0) {
+        const marginSum = source.reduce((acc, p) => {
+          const profit = p.precio_venta - p.costo;
+          return acc + (p.precio_venta > 0 ? (profit / p.precio_venta) * 100 : 0);
+        }, 0);
+        avgMargin = marginSum / totalCount;
+      }
+      return { totalCount, lowStockCount, totalValuation, avgMargin };
+    }
+
+    function buildDelta(sandboxVal, realVal, fmt) {
+      if (!isSandboxMode) return '';
+      const diff = sandboxVal - realVal;
+      if (diff === 0) return '<span class="kpi-delta neu">= real</span>';
+      const sign = diff > 0 ? '+' : '';
+      let label;
+      if (fmt === 'pct') label = `${sign}${diff.toFixed(1)}%`;
+      else if (fmt === 'money') label = `${sign}$${Math.round(diff).toLocaleString('es-AR')}`;
+      else label = `${sign}${diff}`;
+      return `<span class="kpi-delta ${diff > 0 ? 'pos' : 'neg'}">${label} vs real</span>`;
+    }
+
+    function renderDashboard() {
+      const { totalCount, lowStockCount, totalValuation, avgMargin } = calcKPIs(products);
+      const real = isSandboxMode && realProducts.length > 0 ? calcKPIs(realProducts) : { totalCount, lowStockCount, totalValuation, avgMargin };
+
+      // Render KPI Cards HTML
+      const kpiContainer = document.getElementById('kpi-container');
+      kpiContainer.innerHTML = `
+      <div class="kpi-card kpi-total">
+        <div class="kpi-card-header">
+          <span>Total Productos</span>
+          <div class="kpi-icon-wrap">
+            <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" width="20" height="20"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/></svg>
+          </div>
+        </div>
+        <div class="kpi-value">${totalCount} ${buildDelta(totalCount, real.totalCount, 'number')}</div>
+        <div class="kpi-trend" style="color: var(--text-tertiary);">Ítems registrados</div>
+      </div>
+
+      <div class="kpi-card kpi-low">
+        <div class="kpi-card-header">
+          <span>Stock Crítico</span>
+          <div class="kpi-icon-wrap">
+            <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" width="20" height="20"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
+          </div>
+        </div>
+        <div class="kpi-value ${lowStockCount > 0 ? 'danger' : ''}">${lowStockCount} ${buildDelta(lowStockCount, real.lowStockCount, 'number')}</div>
+        <div class="kpi-trend" style="color: ${lowStockCount > 0 ? 'var(--danger-text)' : 'var(--text-tertiary)'};">
+          ${lowStockCount > 0 ? 'Requieren reposición' : 'Niveles óptimos'}
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-value-calc">
+        <div class="kpi-card-header">
+          <span>Valorización</span>
+          <div class="kpi-icon-wrap">
+            <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" width="20" height="20"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+        </div>
+        <div class="kpi-value" style="font-size: 1.6rem; line-height: 2.5rem;">$${totalValuation.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${buildDelta(totalValuation, real.totalValuation, 'money')}</div>
+        <div class="kpi-trend" style="color: var(--success-text);">Precio Venta total</div>
+      </div>
+
+      <div class="kpi-card kpi-margin">
+        <div class="kpi-card-header">
+          <span>Margen Promedio</span>
+          <div class="kpi-icon-wrap">
+            <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" width="20" height="20"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6a7.5 7.5 0 107.5 7.5h-7.5V6z"/><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5H21A7.5 7.5 0 0013.5 3v7.5z"/></svg>
+          </div>
+        </div>
+        <div class="kpi-value">${avgMargin.toFixed(1)}% ${buildDelta(avgMargin, real.avgMargin, 'pct')}</div>
+        <div class="kpi-trend" style="color: var(--info-text);">Retorno sobre ventas</div>
+      </div>
+    `;
+
+      // Render Bar Chart (Stock by Category)
+      const categoryTotals = {};
+      const categories = ['Electrónica', 'Indumentaria', 'Hogar', 'Oficina', 'Alimentos', 'Otro'];
+      categories.forEach(c => categoryTotals[c] = 0);
+
+      products.forEach(p => {
+        const cat = categories.includes(p.category) ? p.category : 'Otro';
+        categoryTotals[cat] += p.stock;
+      });
+
+      const maxStock = Math.max(...Object.values(categoryTotals), 1); // Avoid division by zero
+      const barChartContent = document.getElementById('bar-chart-content');
+      barChartContent.innerHTML = categories.map(cat => {
+        const val = categoryTotals[cat];
+        const pct = (val / maxStock) * 100;
+        return `
+        <div class="bar-chart-row">
+          <span class="bar-label" title="${cat}">${cat}</span>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: 0%;" data-pct="${pct}"></div>
+          </div>
+          <span class="bar-value">${val} uds</span>
+        </div>
+      `;
+      }).join('');
+
+      // Trigger bar fill animation
+      setTimeout(() => {
+        document.querySelectorAll('.bar-fill').forEach(el => {
+          el.style.width = el.getAttribute('data-pct') + '%';
+        });
+      }, 50);
+
+      // Render Donut Chart (Alert ratios)
+      const critCount = products.filter(p => p.stock <= p.stock_min).length;
+      const warningCount = products.filter(p => p.stock > p.stock_min && p.stock <= 15).length;
+
+      document.getElementById('legend-critical-count').textContent = critCount;
+      document.getElementById('legend-warning-count').textContent = warningCount;
+
+      const criticalPct = totalCount > 0 ? Math.round((critCount / totalCount) * 100) : 0;
+      document.getElementById('radial-critical-pct').textContent = `${criticalPct}%`;
+
+      // Animate stroke dasharray of SVG
+      const donutFill = document.getElementById('donut-fill-element');
+      donutFill.style.strokeDasharray = `${criticalPct}, 100`;
+    }
+
+    // ── CATALOG VIEW & CRUD ──
+    function renderCatalog() {
+      const searchVal = document.getElementById('catalog-search-input').value.toLowerCase();
+      const filterCat = document.getElementById('catalog-filter-category').value;
+      const filterStk = document.getElementById('catalog-filter-stock').value;
+
+      let filtered = products.filter(p => {
+        const matchSearch = p.nombre.toLowerCase().includes(searchVal) ||
+          p.sku.toLowerCase().includes(searchVal) ||
+          (p.brand && p.brand.toLowerCase().includes(searchVal));
+
+        const matchCat = !filterCat || p.category === filterCat;
+
+        let matchStock = true;
+        if (filterStk === 'critico') matchStock = p.stock <= p.stock_min;
+        else if (filterStk === 'alerta') matchStock = p.stock > p.stock_min && p.stock <= 15;
+        else if (filterStk === 'suficiente') matchStock = p.stock > 15;
+
+        return matchSearch && matchCat && matchStock;
+      });
+
+      // Handle Sorting
+      filtered.sort((a, b) => {
+        let aVal = a[currentSort.column];
+        let bVal = b[currentSort.column];
+
+        // Handle strings case-insensitive
+        if (typeof aVal === 'string') {
+          aVal = aVal.toLowerCase();
+          bVal = bVal.toLowerCase();
+        }
+
+        if (aVal < bVal) return currentSort.direction === 'asc' ? -1 : 1;
+        if (aVal > bVal) return currentSort.direction === 'asc' ? 1 : -1;
+        return 0;
+      });
+
+      // Update Sorting Icons in Header
+      ['sku', 'nombre', 'category', 'precio_venta', 'stock'].forEach(col => {
+        const el = document.getElementById(`sort-${col}`);
+        if (el) {
+          if (currentSort.column === col) {
+            el.innerHTML = currentSort.direction === 'asc' ? '↑' : '↓';
+            el.style.opacity = '1';
+          } else {
+            el.innerHTML = '';
+            el.style.opacity = '0.5';
+          }
+        }
+      });
+
+      const tbody = document.getElementById('catalog-tbody');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+        <tr>
+          <td colspan="8">
+            <div class="empty-state">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/></svg>
+              <h4>No se encontraron productos</h4>
+              <p>Intenta ajustar tus términos de búsqueda o filtros.</p>
+            </div>
+          </td>
+        </tr>
+      `;
+      } else {
+        tbody.innerHTML = filtered.map(p => {
+          const profit = p.precio_venta - p.costo;
+          const marginPct = p.precio_venta > 0 ? Math.round((profit / p.precio_venta) * 100) : 0;
+          const isChecked = selectedProductIds.has(p.id) ? 'checked' : '';
+
+          // Stock pill classes
+          let stockClass = 's-ok';
+          let stockLabel = 'Suficiente';
+          if (p.stock <= p.stock_min) {
+            stockClass = 's-low';
+            stockLabel = 'Stock Crítico';
+          } else if (p.stock <= 15) {
+            stockClass = 's-med';
+            stockLabel = 'Stock Alerta';
+          }
+
+          return `
+          <tr data-id="${p.id}">
+            <td class="col-check">
+              <label class="checkbox-wrap">
+                <input type="checkbox" onchange="toggleSelectProduct(${p.id}, this)" ${isChecked}>
+                <span class="checkmark"></span>
+              </label>
+            </td>
+            <td class="col-sku">${escapeHTML(p.sku)}</td>
+            <td class="col-name">
+              <div>${escapeHTML(p.nombre)}</div>
+              <div style="font-size: 0.75rem; color: var(--text-tertiary); font-weight: normal;">${escapeHTML(p.brand || 'Sin marca')}</div>
+            </td>
+            <td class="col-category">
+              <span class="badge ${CATEGORY_CLASSES[p.category] || 'b-other'}">${p.category}</span>
+            </td>
+            <td class="col-price">$${p.precio_venta.toLocaleString('es-AR', { minimumFractionDigits: 2 })}</td>
+            <td class="col-stock">
+              <div class="stock-adjust-wrap">
+                <button class="btn-adjust" onclick="adjustStockDirect(${p.id}, -1)">−</button>
+                <span class="adjust-value ${stockClass}">
+                  <div>${p.stock}</div>
+                  <div style="font-size: 0.65rem; font-weight: normal; margin-top: 2px;">${stockLabel}</div>
+                </span>
+                <button class="btn-adjust" onclick="adjustStockDirect(${p.id}, 1)">+</button>
+              </div>
+            </td>
+            <td class="col-margin" style="font-weight: 600; color: ${marginPct > 30 ? 'var(--success-text)' : 'var(--text-secondary)'}">
+              ${marginPct}%
+            </td>
+            <td class="col-actions">
+              <button class="row-action-btn" onclick="openProductModal(${p.id})" title="Editar Producto">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125"/></svg>
+              </button>
+              <button class="row-action-btn del-btn" onclick="deleteSingleProduct(${p.id})" title="Eliminar Producto">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+              </button>
+            </td>
+          </tr>
+        `;
+        }).join('');
+      }
+
+      // Update bottom table indicators
+      document.getElementById('table-total-indicator').textContent = `Visualizando ${filtered.length} de ${products.length} productos`;
+      const totalValuation = filtered.reduce((acc, curr) => acc + (curr.precio_venta * curr.stock), 0);
+      document.getElementById('table-valuation-indicator').textContent = `Valorización del Filtro: $${totalValuation.toLocaleString('es-AR', { minimumFractionDigits: 2 })}`;
+
+      updateBatchPanel();
+    }
+
+    // ── SORTING PIPELINE ──
+    function handleSort(column) {
+      if (currentSort.column === column) {
+        currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+      } else {
+        currentSort.column = column;
+        currentSort.direction = 'asc';
+      }
+      renderCatalog();
+    }
+
+    // ── SELECTION & BATCH ACTIONS ──
+    function toggleSelectProduct(id, checkbox) {
+      if (checkbox.checked) {
+        selectedProductIds.add(id);
+      } else {
+        selectedProductIds.delete(id);
+      }
+      updateBatchPanel();
+    }
+
+    function toggleSelectAll(masterCheckbox) {
+      const rows = document.querySelectorAll('#catalog-tbody tr');
+      rows.forEach(row => {
+        const id = parseInt(row.getAttribute('data-id'));
+        if (isNaN(id)) return;
+        const chk = row.querySelector('input[type="checkbox"]');
+        if (chk) {
+          chk.checked = masterCheckbox.checked;
+          if (masterCheckbox.checked) {
+            selectedProductIds.add(id);
+          } else {
+            selectedProductIds.delete(id);
+          }
+        }
+      });
+      updateBatchPanel();
+    }
+
+    function updateBatchPanel() {
+      const panel = document.getElementById('batch-panel');
+      const label = document.getElementById('batch-selection-info');
+      const masterCheckbox = document.getElementById('select-all-checkbox');
+
+      const totalSelected = selectedProductIds.size;
+      label.textContent = `${totalSelected} producto${totalSelected === 1 ? '' : 's'} seleccionado${totalSelected === 1 ? '' : 's'}`;
+
+      if (totalSelected > 0) {
+        panel.classList.add('active');
+      } else {
+        panel.classList.remove('active');
+        if (masterCheckbox) masterCheckbox.checked = false;
+      }
+    }
+
+    // Direct adjustments of stock in columns
+    function adjustStockDirect(productId, increment) {
+      const idx = products.findIndex(p => p.id === productId);
+      if (idx === -1) return;
+
+      const p = products[idx];
+      const prevStock = p.stock;
+      p.stock = Math.max(0, p.stock + increment);
+
+      if (p.stock !== prevStock) {
+        logAction('Cambio de Stock', `Se actualizó el stock de "${p.nombre}" de ${prevStock} a ${p.stock} unidades.`, 'update');
+        refreshAll();
+        showToast(`Stock de "${p.nombre}" actualizado a ${p.stock}`, 'success');
+      }
+    }
+
+    // CRUD: Delete Single
+    function deleteSingleProduct(id) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+
+      saveUndoSnapshot();
+      products = products.filter(x => x.id !== id);
+      selectedProductIds.delete(id);
+
+      logAction('Producto Eliminado', `Se eliminó del catálogo el producto "${p.nombre}" (SKU: ${p.sku}).`, 'delete');
+      refreshAll();
+      showUndoToast(`Producto "${p.nombre}" eliminado`);
+    }
+
+    // CRUD: Bulk Delete
+    function triggerBatchDelete() {
+      const count = selectedProductIds.size;
+      if (count === 0) return;
+
+      if (confirm(`¿Estás seguro de que deseas eliminar los ${count} productos seleccionados?`)) {
+        saveUndoSnapshot();
+        const deletedNames = [];
+        products = products.filter(p => {
+          if (selectedProductIds.has(p.id)) {
+            deletedNames.push(p.nombre);
+            return false;
+          }
+          return true;
+        });
+
+        logAction('Eliminación Masiva', `Se eliminaron en lote ${count} productos: ${deletedNames.join(', ')}.`, 'delete');
+        selectedProductIds.clear();
+        refreshAll();
+        showUndoToast(`Se eliminaron ${count} productos`);
+      }
+    }
+
+    // ── MODAL: BULK PRICES CHANGE ──
+    function openBulkPriceModal() {
+      document.getElementById('bulk-percentage').value = '';
+      document.getElementById('bulk-modal').classList.add('show');
+    }
+
+    function closeBulkPriceModal() {
+      document.getElementById('bulk-modal').classList.remove('show');
+    }
+
+    function submitBulkPriceChange() {
+      const pctInput = document.getElementById('bulk-percentage');
+      const pct = parseFloat(pctInput.value);
+
+      if (isNaN(pct) || pct < -99 || pct > 500) {
+        showToast('Por favor introduce un porcentaje de ajuste válido entre -99% y 500%', 'error');
+        return;
+      }
+
+      saveUndoSnapshot();
+      let affectedCount = 0;
+      const priceChanges = [];
+      products.forEach(p => {
+        if (selectedProductIds.has(p.id)) {
+          const prevPrice = p.precio_venta;
+          p.precio_venta = Math.round(p.precio_venta * (1 + pct / 100));
+          priceChanges.push(`${p.nombre}: $${prevPrice.toLocaleString('es-AR')} → $${p.precio_venta.toLocaleString('es-AR')}`);
+          affectedCount++;
+        }
+      });
+
+      logAction('Aumento Masivo de Precios', `Se ajustó el precio de ${affectedCount} productos en un ${pct}%. ${priceChanges.join(' | ')}`, 'bulk');
+      closeBulkPriceModal();
+      selectedProductIds.clear();
+      refreshAll();
+      showUndoToast(`Precios de ${affectedCount} productos actualizados`);
+    }
+
+    // ── MODAL: CREATE / EDIT LOGIC ──
+    function openProductModal(productId = null) {
+      const titleEl = document.getElementById('modal-product-title');
+      const form = document.getElementById('product-form');
+      form.reset();
+
+      if (productId) {
+        // Edit mode
+        const p = products.find(x => x.id === productId);
+        if (!p) return;
+
+        titleEl.textContent = 'Editar Producto';
+        document.getElementById('form-product-id').value = p.id;
+        document.getElementById('form-sku').value = p.sku;
+        document.getElementById('form-brand').value = p.brand || '';
+        document.getElementById('form-nombre').value = p.nombre;
+        document.getElementById('form-category').value = p.category;
+        document.getElementById('form-stock').value = p.stock;
+        document.getElementById('form-stock-min').value = p.stock_min || 5;
+        document.getElementById('form-costo').value = p.costo;
+        document.getElementById('form-precio').value = p.precio_venta;
+        document.getElementById('form-desc').value = p.desc || '';
+      } else {
+        // Create mode
+        titleEl.textContent = 'Nuevo Producto';
+        document.getElementById('form-product-id').value = '';
+
+        // Auto-generate a unique SKU prefix just as utility
+        const randomSKU = 'PROD-' + Math.floor(1000 + Math.random() * 9000);
+        document.getElementById('form-sku').value = randomSKU;
+        document.getElementById('form-stock-min').value = 5;
+      }
+
+      calculateMarginOnForm();
+      document.getElementById('product-modal').classList.add('show');
+      document.getElementById('form-sku').focus();
+    }
+
+    function closeProductModal() {
+      document.getElementById('product-modal').classList.remove('show');
+    }
+
+    function calculateMarginOnForm() {
+      const costo = parseFloat(document.getElementById('form-costo').value) || 0;
+      const precio = parseFloat(document.getElementById('form-precio').value) || 0;
+
+      const profit = precio - costo;
+      const margin = precio > 0 ? (profit / precio) * 100 : 0;
+
+      document.getElementById('form-calc-profit').textContent = `Ganancia: $${profit.toLocaleString('es-AR', { minimumFractionDigits: 2 })}`;
+      document.getElementById('form-calc-margin').textContent = `Margen: ${Math.round(margin)}%`;
+    }
+
+    function handleProductSubmit(e) {
+      e.preventDefault();
+
+      const idVal = document.getElementById('form-product-id').value;
+      const sku = document.getElementById('form-sku').value.trim();
+      const brand = document.getElementById('form-brand').value.trim();
+      const nombre = document.getElementById('form-nombre').value.trim();
+      const category = document.getElementById('form-category').value;
+      const stock = parseInt(document.getElementById('form-stock').value);
+      const stock_min = parseInt(document.getElementById('form-stock-min').value);
+      const costo = parseFloat(document.getElementById('form-costo').value);
+      const precio = parseFloat(document.getElementById('form-precio').value);
+      const desc = document.getElementById('form-desc').value.trim();
+
+      if (!sku || !nombre || !category || isNaN(stock) || isNaN(costo) || isNaN(precio)) {
+        showToast('Por favor completa todos los campos requeridos (*).', 'error');
+        return;
+      }
+
+      // Check SKU unique validation
+      const skuConflict = products.find(p => p.sku.toLowerCase() === sku.toLowerCase() && p.id.toString() !== idVal.toString());
+      if (skuConflict) {
+        showToast(`El código SKU "${sku}" ya se encuentra asignado a "${skuConflict.nombre}".`, 'error');
+        return;
+      }
+
+      if (idVal) {
+        // Edit operation
+        const idx = products.findIndex(p => p.id.toString() === idVal.toString());
+        if (idx !== -1) {
+          products[idx] = { id: parseInt(idVal), sku, brand, nombre, category, stock, stock_min, costo, precio_venta: precio, desc };
+
+          logAction('Producto Modificado', `Se modificó el producto "${nombre}" (SKU: ${sku}).`, 'update');
+          showToast('Producto actualizado con éxito', 'success');
+        }
+      } else {
+        // Create operation
+        const newId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
+        products.push({ id: newId, sku, brand, nombre, category, stock, stock_min, costo, precio_venta: precio, desc });
+
+        logAction('Producto Creado', `Se incorporó al catálogo el producto "${nombre}" (SKU: ${sku}).`, 'create');
+        showToast('Producto agregado al catálogo', 'success');
+      }
+
+      closeProductModal();
+      refreshAll();
+    }
+
+    // ── EXPORT CSV ──
+    function exportToCSV() {
+      const csvContent = [];
+      // Headers
+      csvContent.push(['SKU', 'Producto', 'Marca', 'Categoria', 'Costo', 'Precio Venta', 'Stock', 'Stock Minimo', 'Notas'].join(','));
+
+      products.forEach(p => {
+        const row = [
+          `"${p.sku.replace(/"/g, '""')}"`,
+          `"${p.nombre.replace(/"/g, '""')}"`,
+          `"${(p.brand || '').replace(/"/g, '""')}"`,
+          `"${p.category.replace(/"/g, '""')}"`,
+          p.costo,
+          p.precio_venta,
+          p.stock,
+          p.stock_min,
+          `"${(p.desc || '').replace(/"/g, '""')}"`
+        ];
+        csvContent.push(row.join(','));
+      });
+
+      const blob = new Blob([csvContent.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.setAttribute('download', 'catalogo_flux_inventory.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      logAction('Exportar Datos', `Se exportaron ${products.length} productos a un archivo CSV.`, 'bulk');
+      showToast('Archivo CSV descargado con éxito', 'success');
+    }
+
+    // ── IMPORT CSV ──
+    function triggerImportCSV() {
+      const input = document.getElementById('csv-file-input');
+      input.value = '';
+      input.click();
+    }
+
+    function parseCSVLine(line) {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          result.push(current.trim());
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    function handleCSVImport(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const lines = e.target.result.split(/\r?\n/).filter(l => l.trim() !== '');
+        if (lines.length < 2) {
+          showToast('El archivo CSV está vacío o no tiene datos.', 'error');
+          return;
+        }
+
+        const header = parseCSVLine(lines[0]).map(h => h.toLowerCase());
+        const colSKU      = header.indexOf('sku');
+        const colNombre   = header.indexOf('producto');
+        const colMarca    = header.indexOf('marca');
+        const colCat      = header.indexOf('categoria');
+        const colCosto    = header.indexOf('costo');
+        const colPrecio   = header.indexOf('precio venta');
+        const colStock    = header.indexOf('stock');
+        const colStockMin = header.indexOf('stock minimo');
+        const colDesc     = header.indexOf('notas');
+
+        if (colSKU === -1 || colNombre === -1 || colCat === -1 || colCosto === -1 || colPrecio === -1 || colStock === -1) {
+          showToast('El CSV no tiene el formato esperado. Exportá primero para ver el formato correcto.', 'error');
+          return;
+        }
+
+        const parsed = [];
+        const errors = [];
+
+        for (let i = 1; i < lines.length; i++) {
+          const cols = parseCSVLine(lines[i]);
+          const sku   = cols[colSKU]   || '';
+          const nombre = cols[colNombre] || '';
+          const cat   = cols[colCat]   || '';
+          const costo = parseFloat(cols[colCosto]);
+          const precio = parseFloat(cols[colPrecio]);
+          const stock  = parseInt(cols[colStock]);
+
+          if (!sku || !nombre || !cat || isNaN(costo) || isNaN(precio) || isNaN(stock)) {
+            errors.push(`Fila ${i + 1}: datos incompletos o inválidos.`);
+            continue;
+          }
+
+          parsed.push({
+            sku,
+            nombre,
+            brand:     colMarca    !== -1 ? (cols[colMarca]    || '') : '',
+            category:  cat,
+            costo,
+            precio_venta: precio,
+            stock,
+            stock_min: colStockMin !== -1 ? (parseInt(cols[colStockMin]) || 5) : 5,
+            desc:      colDesc     !== -1 ? (cols[colDesc]     || '') : ''
+          });
+        }
+
+        if (parsed.length === 0) {
+          showToast('No se pudieron leer productos válidos del archivo.', 'error');
+          return;
+        }
+
+        const doReplace = confirm(
+          `Se encontraron ${parsed.length} productos en el archivo.\n\n` +
+          `Aceptar → Reemplazar todo el catálogo\n` +
+          `Cancelar → Fusionar por SKU (actualiza existentes, agrega nuevos)`
+        );
+
+        let added = 0;
+        let updated = 0;
+        let nextId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
+
+        if (doReplace) {
+          products = parsed.map((p, i) => ({ id: i + 1, ...p }));
+          added = parsed.length;
+        } else {
+          parsed.forEach(p => {
+            const existing = products.find(x => x.sku.toLowerCase() === p.sku.toLowerCase());
+            if (existing) {
+              Object.assign(existing, p);
+              updated++;
+            } else {
+              products.push({ id: nextId++, ...p });
+              added++;
+            }
+          });
+        }
+
+        selectedProductIds.clear();
+        const errorNote = errors.length > 0 ? ` (${errors.length} filas ignoradas por datos inválidos)` : '';
+        logAction('Importación CSV', `Se importó el archivo "${file.name}": ${added} agregados, ${updated} actualizados${errorNote}.`, 'bulk');
+        refreshAll();
+        showToast(`Importación completada: ${added} agregados, ${updated} actualizados.`, 'success');
+      };
+
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    // ── AUDIT LOGS HISTORY PIPELINE ──
+    function logAction(type, desc, iconType = 'update') {
+      const dateStr = new Date().toLocaleString('es-AR');
+      historyLogs.unshift({
+        type,
+        desc,
+        iconType,
+        time: dateStr
+      });
+      // Keep logs within bounds (max 30 records)
+      if (historyLogs.length > 30) historyLogs.pop();
+      saveData();
+    }
+
+    function renderHistory() {
+      const timelineEl = document.getElementById('history-timeline');
+      if (historyLogs.length === 0) {
+        timelineEl.innerHTML = '<p style="color: var(--text-tertiary); font-size: 0.9rem;">No hay registros históricos disponibles.</p>';
+        return;
+      }
+
+      timelineEl.innerHTML = historyLogs.map(log => {
+        return `
+        <div class="timeline-item">
+          <div class="timeline-dot ${log.iconType}"></div>
+          <div class="timeline-content">
+            <div class="timeline-header">
+              <span class="timeline-title">${escapeHTML(log.type)}</span>
+              <span class="timeline-time">${log.time}</span>
+            </div>
+            <p class="timeline-desc">${escapeHTML(log.desc)}</p>
+          </div>
+        </div>
+      `;
+      }).join('');
+    }
+
+    function clearHistoryLogs() {
+      if (confirm('¿Deseas vaciar el historial de auditoría?')) {
+        historyLogs = [];
+        logAction('Historial Vaciado', 'Se eliminó todo el historial de auditoría previo.', 'delete');
+        refreshAll();
+        showToast('Historial limpiado', 'success');
+      }
+    }
+
+    // ── SEED UTILITIES ──
+    function seedDefaultData() {
+      if (confirm('¿Deseas restablecer el catálogo con los datos iniciales de demostración? Esto borrará tus datos actuales.')) {
+        products = [...DEFAULT_PRODUCTS];
+        selectedProductIds.clear();
+        logAction('Carga de Demo', 'Se restableció el catálogo con la base de datos de demostración de FluxInventory.', 'bulk');
+        refreshAll();
+        showToast('Datos de demostración cargados', 'success');
+      }
+    }
+
+    // ── DETECTOR DE ANOMALÍAS ──
+    function detectAnomalies() {
+      const anomalies = [];
+
+      // Detectar SKUs duplicados
+      const skuCount = {};
+      products.forEach(p => {
+        const key = p.sku.toLowerCase();
+        skuCount[key] = (skuCount[key] || 0) + 1;
+      });
+
+      products.forEach(p => {
+        const margin = p.precio_venta > 0 ? ((p.precio_venta - p.costo) / p.precio_venta) * 100 : 0;
+
+        if (skuCount[p.sku.toLowerCase()] > 1) {
+          anomalies.push({ productId: p.id, productName: p.nombre, severity: 'critical',
+            title: 'SKU Duplicado',
+            desc: `El código "${p.sku}" está asignado a más de un producto.` });
+        }
+
+        if (p.precio_venta < p.costo) {
+          const loss = (p.costo - p.precio_venta).toLocaleString('es-AR');
+          anomalies.push({ productId: p.id, productName: p.nombre, severity: 'critical',
+            title: 'Margen Negativo',
+            desc: `Precio de venta ($${p.precio_venta.toLocaleString('es-AR')}) menor al costo ($${p.costo.toLocaleString('es-AR')}). Pérdida de $${loss} por unidad.` });
+        }
+
+        if (p.precio_venta === 0) {
+          anomalies.push({ productId: p.id, productName: p.nombre, severity: 'critical',
+            title: 'Sin Precio de Venta',
+            desc: 'El precio de venta es $0. Este producto no puede comercializarse correctamente.' });
+        }
+
+        if (p.costo === 0 && p.precio_venta > 0) {
+          anomalies.push({ productId: p.id, productName: p.nombre, severity: 'warning',
+            title: 'Costo en $0',
+            desc: 'El costo es $0. El margen calculado no refleja la realidad del producto.' });
+        }
+
+        if ((p.stock_min === 0 || p.stock_min == null)) {
+          anomalies.push({ productId: p.id, productName: p.nombre, severity: 'warning',
+            title: 'Stock Mínimo sin Configurar',
+            desc: 'Sin umbral mínimo definido, no se generarán alertas de reposición para este producto.' });
+        }
+
+        if (p.precio_venta > p.costo && margin < 5) {
+          anomalies.push({ productId: p.id, productName: p.nombre, severity: 'warning',
+            title: 'Margen Muy Bajo',
+            desc: `Margen del ${margin.toFixed(1)}%, por debajo del umbral saludable del 5%. Revisá el precio o el costo.` });
+        }
+
+        if (margin > 90) {
+          anomalies.push({ productId: p.id, productName: p.nombre, severity: 'warning',
+            title: 'Margen Excepcionalmente Alto',
+            desc: `Margen del ${margin.toFixed(1)}%. Verificá que el costo ($${p.costo.toLocaleString('es-AR')}) esté correctamente cargado.` });
+        }
+      });
+
+      return anomalies;
+    }
+
+    function updateAnomalyBadge() {
+      const anomalies = detectAnomalies();
+      const badge = document.getElementById('anomaly-nav-badge');
+      const criticals = anomalies.filter(a => a.severity === 'critical').length;
+      const warnings  = anomalies.filter(a => a.severity === 'warning').length;
+      const total = anomalies.length;
+
+      if (total === 0) {
+        badge.style.display = 'none';
+      } else {
+        badge.style.display = 'inline-flex';
+        badge.textContent = total;
+        badge.className = `nav-badge ${criticals > 0 ? 'critical' : 'warning'}`;
+      }
+    }
+
+    function renderAnomalies() {
+      const anomalies = detectAnomalies();
+      const summaryEl = document.getElementById('anomaly-summary-card');
+      const listEl = document.getElementById('anomaly-list-container');
+      if (!summaryEl || !listEl) return;
+
+      const criticals = anomalies.filter(a => a.severity === 'critical');
+      const warnings  = anomalies.filter(a => a.severity === 'warning');
+
+      // Summary card
+      if (anomalies.length === 0) {
+        summaryEl.className = 'anomaly-summary all-ok';
+        summaryEl.innerHTML = `
+          <div class="anomaly-summary-text" style="color: var(--success-text);">
+            <h3>✓ Catálogo saludable</h3>
+            <p>No se detectaron anomalías. Todos los productos tienen datos consistentes.</p>
+          </div>`;
+      } else {
+        const cls = criticals.length > 0 ? 'has-critical' : 'has-warning';
+        const color = criticals.length > 0 ? 'var(--danger-text)' : 'var(--warning-text)';
+        summaryEl.className = `anomaly-summary ${cls}`;
+        summaryEl.innerHTML = `
+          <div class="anomaly-summary-text" style="color: ${color};">
+            <h3>${anomalies.length} problema${anomalies.length > 1 ? 's' : ''} detectado${anomalies.length > 1 ? 's' : ''}</h3>
+            <p>${criticals.length} crítico${criticals.length !== 1 ? 's' : ''} · ${warnings.length} advertencia${warnings.length !== 1 ? 's' : ''}. Hacé clic en "Corregir" para editar cada producto.</p>
+          </div>`;
+      }
+
+      // Anomaly cards
+      if (anomalies.length === 0) {
+        listEl.innerHTML = '';
+        return;
+      }
+
+      const criticalIcon = `<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>`;
+      const warningIcon  = `<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>`;
+
+      listEl.innerHTML = [...criticals, ...warnings].map(a => `
+        <div class="anomaly-card ${a.severity}">
+          <div class="anomaly-card-info">
+            <div class="anomaly-icon">${a.severity === 'critical' ? criticalIcon : warningIcon}</div>
+            <div>
+              <div class="anomaly-product">${escapeHTML(a.productName)}</div>
+              <div class="anomaly-title">${escapeHTML(a.title)}</div>
+              <div class="anomaly-desc">${escapeHTML(a.desc)}</div>
+            </div>
+          </div>
+          <button class="btn btn-sm btn-outline" style="flex-shrink:0;"
+            onclick="navigate('catalog'); setTimeout(() => openProductModal(${a.productId}), 100);">
+            Corregir
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // ── GEMELO DIGITAL (SANDBOX MODE) ──
+    function enterSandboxMode() {
+      if (isSandboxMode) return;
+      realProducts = JSON.parse(JSON.stringify(products));
+      isSandboxMode = true;
+      document.body.classList.add('sandbox-mode');
+      document.getElementById('sandbox-banner').classList.add('active');
+      document.getElementById('nav-sandbox').classList.add('active');
+      navigate('catalog');
+      showToast('Gemelo Digital activado. Simulá cambios libremente.', 'warning');
+    }
+
+    function exitSandboxMode(apply) {
+      if (apply) {
+        isSandboxMode = false;
+        logAction('Gemelo Digital Aplicado', `Los cambios simulados fueron aplicados al catálogo real.`, 'bulk');
+        saveData();
+        showToast('Cambios aplicados al catálogo real con éxito', 'success');
+      } else {
+        products = JSON.parse(JSON.stringify(realProducts));
+        isSandboxMode = false;
+        showToast('Simulación descartada. Catálogo real restaurado.', 'success');
+      }
+      realProducts = [];
+      document.body.classList.remove('sandbox-mode');
+      document.getElementById('sandbox-banner').classList.remove('active');
+      document.getElementById('nav-sandbox').classList.remove('active');
+      refreshAll();
+    }
+
+    // ── UNDO SYSTEM ──
+    function saveUndoSnapshot() {
+      undoSnapshot = JSON.parse(JSON.stringify(products));
+    }
+
+    function undoLastAction() {
+      if (!undoSnapshot) return;
+      products = undoSnapshot;
+      undoSnapshot = null;
+      if (undoTimer) { clearTimeout(undoTimer); undoTimer = null; }
+      selectedProductIds.clear();
+      logAction('Acción Deshecha', 'Se restauró el estado anterior del catálogo.', 'update');
+      refreshAll();
+      showToast('Acción deshecha correctamente', 'success');
+    }
+
+    function showUndoToast(message) {
+      const existing = document.getElementById('undo-toast');
+      if (existing) existing.remove();
+      if (undoTimer) { clearTimeout(undoTimer); undoTimer = null; }
+
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'toast toast-warning';
+      toast.id = 'undo-toast';
+
+      const iconSvg = `<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>`;
+
+      toast.innerHTML = `
+        <div class="toast-icon">${iconSvg}</div>
+        <div class="toast-content">${message}</div>
+        <button style="background:var(--warning);color:white;border:none;border-radius:6px;padding:0 0.75rem;height:28px;font-size:0.8rem;font-weight:600;cursor:pointer;white-space:nowrap;" onclick="undoLastAction()">Deshacer</button>
+        <button class="toast-close" onclick="this.parentElement.remove(); undoSnapshot = null;">✕</button>
+      `;
+
+      container.appendChild(toast);
+      setTimeout(() => toast.classList.add('show'), 50);
+
+      undoTimer = setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => { toast.remove(); }, 300);
+        undoSnapshot = null;
+        undoTimer = null;
+      }, 5000);
+    }
+
+    // ── TOAST BUILDER ──
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+
+      // Choose icon
+      let iconSvg = '';
+      if (type === 'success') {
+        iconSvg = `<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>`;
+      } else if (type === 'warning') {
+        iconSvg = `<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>`;
+      } else {
+        iconSvg = `<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>`;
+      }
+
+      toast.innerHTML = `
+      <div class="toast-icon">${iconSvg}</div>
+      <div class="toast-content">${message}</div>
+      <button class="toast-close" onclick="this.parentElement.remove()">✕</button>
+    `;
+
+      container.appendChild(toast);
+
+      // Smooth entrance
+      setTimeout(() => toast.classList.add('show'), 50);
+
+      // Auto removal
+      setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    // Helper sanitizing HTML
+    function escapeHTML(str) {
+      if (!str) return '';
+      return str.toString()
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Global ESC key and outside-click events
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeProductModal();
+        closeBulkPriceModal();
+      }
+    });
+
+    document.querySelectorAll('.modal-backdrop').forEach(b => {
+      b.addEventListener('click', e => {
+        if (e.target === e.currentTarget) {
+          closeProductModal();
+          closeBulkPriceModal();
+        }
+      });
+    });
+  </script>
+</body>
+
+</html>
